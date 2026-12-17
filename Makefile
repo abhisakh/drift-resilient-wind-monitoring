@@ -55,6 +55,8 @@
 #   make demo            watch the detector work on real SCADA
 #   make snapshot        export results/demo_r80711.json + assets/sample_turbine.csv
 #   make dashboard       run the Streamlit dashboard (http://localhost:8501)
+#   make figures         redraw the README's headline figure from results/
+#                        (installs matplotlib, which nothing else needs)
 #
 # Checks and housekeeping
 #   make test            run the test suite
@@ -75,7 +77,8 @@ SCRIPTS := scripts/pipeline
 .DEFAULT_GOAL := help
 .PHONY: help setup data pipeline report summary test demo audit audit-quick \
         compare thermal-signal dashboard snapshot diagnostics lint clean clean-results \
-        backtest curve cost confirm daily care-a engie-triage care-bc alarm-value limit-vs-model frozen-fallback
+        backtest curve cost confirm daily care-a engie-triage care-bc alarm-value limit-vs-model frozen-fallback \
+        figures
 
 help: ## list the available targets
 	@echo ""
@@ -175,6 +178,10 @@ snapshot: ## export results/demo_r80711.json + assets/sample_turbine.csv
 
 dashboard: ## run the Streamlit dashboard (http://localhost:8501)
 	$(PY) -m streamlit run app.py
+
+figures: ## redraw docs/figures/readme_hero.png from results/ (reads results only)
+	$(PIP) install -q matplotlib
+	$(PY) scripts/figures/make_readme_figures.py
 
 test: ## run the test suite
 	$(PY) -m pytest tests/ -q
