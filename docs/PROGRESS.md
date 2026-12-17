@@ -1411,4 +1411,21 @@ limit" is gone: on ENGIE's healthy turbines both are near zero.
   model, 12 with the 2-year-old one. R80711 outside its abnormal period, the
   days both judged: 22 → 36 (3 months), 24 → 49 (1 year), 21 → 69 (2 years).
   The healthy siblings: 0 to 3 at any age.
+* Checked: under the daily 2 K rule a 2-year-old model hardly raises false
+  hot days on the healthy siblings (0 to 3 over the record). It errs in
+  either direction: on R80711 too cool (mean sensor − prediction −0.13 →
+  +0.32 K; false hot days 21 → 69), on R80721 too hot (−0.26 → −0.87 K), which
+  would hide real heat. The page says so instead of "an old model calls
+  normal days hot".
+
+#### Step 22: a day too thin to judge no longer ends a run
+
+* A call-out is the first hot day of a run. A run used to end on any day that
+  was not hot, including a day with too little running data, so one problem
+  could be called out several times: R80711, 8 to 15 September 2017, was three
+  call-outs (8, 11, 14 September) because 10 and 13 September were thin.
+* Now a run ends only on a checked normal day or on maintenance
+  (daily_check.ends_a_run; the dashboard's daily_view.alarms follows the same
+  rule), and a thin day the 80 C limit flagged counts as hot on the dashboard
+  too. The Demo month has five call-outs instead of seven.
 

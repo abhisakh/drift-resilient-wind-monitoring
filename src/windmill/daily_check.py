@@ -560,23 +560,33 @@ def simulate(frame: pd.DataFrame, turbine: str, tolerance: float,
     return out
 
 
+def ends_a_run(d: dict) -> bool:
+    """Does this unflagged day end a run of flagged days? Only a day that was
+    judged and found normal, or maintenance (the part was worked on). A day
+    with too little running data (thin), a gap, or a month without a model
+    says nothing, so the problem is still there: the run goes on."""
+    status = d.get("status", "checked")
+    return status == "checked" or (status == "blank" and d.get("reason") == "maintenance")
+
+
 def call_outs(days: list[dict], flag: str = "hot", key=None) -> list[dict]:
-    """Runs of consecutive flagged days: one call-out each, at the end of the
-    first day of the run. `key(day)` overrides how a day is judged flagged."""
+    """Runs of flagged days: one call-out each, at the end of the first day
+    of the run. A run ends only on a day that `ends_a_run` (a checked normal
+    day, or maintenance); a day too thin to judge neither ends nor extends it.
+    `key(day)` overrides how a day is judged flagged."""
     judge = key or (lambda d: d.get("flag") == flag)
     out: list[dict] = []
-    prev = None
+    in_run = False
     for d in days:
         if judge(d):
-            day = pd.Timestamp(d["day"])
-            if prev is not None and day - prev == pd.Timedelta(days=1):
+            if in_run:
                 out[-1]["days"] += 1
             else:
                 out.append({"first": d["day"] + " 23:50", "days": 1,
                             "fault_period": d["fault_period"]})
-            prev = day
-        else:
-            prev = None
+            in_run = True
+        elif ends_a_run(d):
+            in_run = False
     return out
 
 

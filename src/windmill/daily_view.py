@@ -17,6 +17,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 #: The traffic light, in the order of its legend.
@@ -83,6 +84,10 @@ def light(row, tolerance: float, engine: bool = False) -> str:
     status = row["status"]
     if status == "blank":
         return "hold" if row["reason"] == "maintenance" else "none"
+    if engine and row.get("engine_flag") == "hot":
+        # The engine's verdict, also on a day too thin to average: the fixed
+        # limit held for an hour makes it hot.
+        return "hot"
     if status != "checked" or pd.isna(row.get("diff")):
         return "thin"
     if engine:
@@ -153,21 +158,29 @@ def demo_summary(df: pd.DataFrame, tolerance: float, lead: int) -> dict:
 def alarms(df: pd.DataFrame, tolerance: float) -> pd.DataFrame:
     """The call-outs: the first day of each run of hot days, as dispatched.
 
-    A run is broken by any day that is not hot, checked or not, the same rule
-    as `daily_check.call_outs`. `real` is True when the day lies in the
+    A run ends only on a checked day that is not hot, or on maintenance; a
+    day too thin to judge (or without a model) neither ends nor extends it,
+    the same rule as `daily_check.call_outs`. `real` is True when the day lies in the
     documented fault period (the stand-in for the inspection), else the
     call-out was a false alarm. Compute it on the whole series and then cut
     the window, so a run that started before the window is not counted again.
     """
-    hot = (lights(df, tolerance) == "hot").to_numpy()
-    first = hot & ~pd.Series(hot).shift(1, fill_value=False).to_numpy()
-    run_days = []
-    n = 0
-    for h in hot[::-1]:
-        n = n + 1 if h else 0
-        run_days.append(n)
+    light_ = lights(df, tolerance).to_numpy()
+    hot = light_ == "hot"
+    ends = (light_ == "within") | (light_ == "cold") | (light_ == "hold")
+    first = np.zeros(len(df), dtype=bool)
+    run_of = np.full(len(df), -1)
+    in_run, k = False, -1
+    for i in range(len(df)):
+        if hot[i]:
+            if not in_run:
+                first[i], k = True, i
+            run_of[i] = k
+            in_run = True
+        elif ends[i]:
+            in_run = False
     out = df.loc[first, ["day", "fault_period"]].copy()
-    out["days"] = [run_days[::-1][i] for i in range(len(df)) if first[i]]
+    out["days"] = [int((run_of == i).sum()) for i in np.flatnonzero(first)]
     out["real"] = out["fault_period"].astype(bool)
     return out.drop(columns="fault_period").reset_index(drop=True)
 
