@@ -2604,7 +2604,9 @@ def page_demo(series: dict | None) -> None:
         f"data and then frozen. Each day it is fed only that day's power and "
         f"weather and predicts what a healthy bearing should read. If the sensor "
         f"runs more than **{tol:g} K** hotter on average, or holds the fixed "
-        f"**80 °C** limit for an hour, a technician is called out that day. "
+        f"**80 °C** limit for an hour, the model would call out a technician that day. "
+        f"This is a replay of the record: the farm did not run this model, and the "
+        f"data hold no record of technician visits. "
         f"Days ahead, the same model fed the **weather forecast** says what to expect.")
     with st.container(key="demo_controls"):
         st.markdown("**Show on both charts:** tick a box to compare the sensor "
@@ -2654,9 +2656,10 @@ def page_demo(series: dict | None) -> None:
     st.markdown(
         "<div class='note'>With the prediction shown, an orange square is a hot day "
         "(the sensor more than the tolerance above the healthy prediction) and a "
-        "circle is the model's call-out: the first hot day of a run, when a "
-        "technician is sent. The following hot days of the same run get no new "
-        "call-out. Both can fall below the fixed 80 °C limit.</div>",
+        "circle is the model's call-out: the first hot day of a run, the day the "
+        "model would have sent a technician had it been running then. The "
+        "following hot days of the same run get no new call-out. Both can fall "
+        "below the fixed 80 °C limit.</div>",
         unsafe_allow_html=True)
     st.markdown(
         "<div class='note'>The weather forecast is simulated: ERA5 reanalysis plus "
@@ -2787,7 +2790,7 @@ def page_explore(series: dict | None) -> None:
     st.markdown(
         "<div class='note'>The squares say what the sensor did: orange is a day "
         "hotter than predicted. The circles under a row are the model's call-outs: "
-        "the first hot day of a run, when a technician is called out, whatever the "
+        "the first hot day of a run, when the model would call out a technician, whatever the "
         "temperature, so they can fall well below the fixed 80 °C limit. The circle's colour "
         "says where it fell: <b>filled red</b>, the day lies in the turbine's "
         "abnormal period; <b>open white</b>, it does not. The data have no "
@@ -2890,7 +2893,9 @@ def _model_age_view(series: dict | None) -> None:
         "why, judge the same days with a model that was **not** retrained: "
         "trained 3 months, 1 year or 2 years earlier, and fed the same day's "
         "power and weather. Turbines drift slowly, so an old model's idea of "
-        "\"healthy\" falls behind, and it calls normal days hot.")
+        "\"healthy\" moves away from the truth, up or down. Predicting too cool, "
+        "it calls normal days hot (a false call-out); predicting too hot, it hides "
+        "real heat until a fault is well past 2 K.")
     with st.container(key="perf_age_controls"):
         c1, c2, c3 = st.columns([1, 1, 1])
         with c1:
@@ -2947,9 +2952,12 @@ def _model_age_view(series: dict | None) -> None:
     st.markdown(
         "<div class='note'>Orange squares: hot days under this month's model. Open amber "
         "squares: hot days under the older model. A day is hot when its average is more "
-        "than 2 K above that model's prediction. On the healthy siblings an old model adds "
-        "few hot days under this daily rule; on R80711, two years of drift add many, for "
-        "example in March and April 2015.</div>", unsafe_allow_html=True)
+        "than 2 K above that model's prediction. Which way an old model errs depends on "
+        "the turbine: on R80711 the 2-year-old model predicts too cool and calls three "
+        "times the false hot days outside its abnormal period (March 2015 shows it); on "
+        "the healthy R80721 it predicts about 0.6 K too hot, so it raises no false alarm "
+        "but would hide real heat. Monthly retraining keeps the band where the healthy "
+        "bearing is.</div>", unsafe_allow_html=True)
 
 
 def _forecast_accuracy_view(dcj: dict) -> None:

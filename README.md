@@ -105,7 +105,7 @@ The model ran over ENGIE's whole record, from 31 December 2012 to 12 January 201
 | of them below the limit | 21 |
 | ten weeks before: model hot days / limit days | 18 / 9 |
 
-On the days below the limit the bearing averaged 72.6 °C, 2.9 K hotter than a healthy bearing at that day's power and weather: too cool for the limit, too hot for the conditions. Over the 8.8 turbine-years checked on the three healthy siblings the model raised 0.14 false call-outs per turbine-year. The limit is part of the rule, so nothing it catches is lost; the model adds what the limit cannot see.
+On the days below the limit the bearing averaged 72.6 °C, 2.9 K hotter than a healthy bearing at that day's power and weather: too cool for the limit, too hot for the conditions. Over the 8.8 turbine-years checked on the three healthy siblings the model raised 0.07 false call-outs per turbine-year. The limit is part of the rule, so nothing it catches is lost; the model adds what the limit cannot see.
 
 ### 2. The model must be retrained every month
 
@@ -180,8 +180,8 @@ tests/                unit tests, including the repository's own rules
 ```
 
 ## Tests
+519 tests, including a check that the CARE score matches the benchmark authors' implementation, and a rule that every number in the generated sections of these documents is backed by a results file.
 
-518 tests, including a check that the CARE score matches the benchmark authors' implementation, and a rule that every number in the generated sections of these documents is backed by a results file.
 
 ## Licence
 

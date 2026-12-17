@@ -433,7 +433,7 @@ Each month a model is trained on at least a month of healthy readings from befor
 
 | tolerance | healthy siblings, false call-outs a year | R80711, false call-outs a year | R80711, first call-out on the fault | fault days hot, of those checked | siblings, cold days a year |
 |---|---|---|---|---|---|
-| 1 K | 1.5 | 9.0 | 2017-08-15 23:50 | 30 of 60 | 35.5 |
+| 1 K | 1.5 | 8.6 | 2017-11-11 23:50 | 30 of 60 | 35.5 |
 | 1.5 K | 0.1 | 6.4 | 2017-08-15 23:50 | 64 of 114 | 24.4 |
 | 2 K | 0.1 | 4.6 | 2017-08-15 23:50 | 62 of 114 | 16.6 |
 | 3 K | 0.1 | 1.8 | 2017-08-15 23:50 | 45 of 115 | 7.5 |
@@ -471,9 +471,9 @@ The model fed the day's actual weather is within 0.65 K of the sensor on average
 
 | turbine | bearing model alone | 2 of 4 gearbox sensors | siblings, per wind sector | siblings, one normal |
 |---|---|---|---|---|
-| R80711 | 4.6 / yr, fault 2017-08-15 | 5.9 / yr, fault 2017-08-15 | 3.6 / yr, fault 2017-09-09 | 4.4 / yr, fault 2017-08-18 |
-| R80721 | 0.0 / yr | 1.8 / yr | 0.5 / yr | 0.0 / yr |
-| R80736 | 0.4 / yr | 0.8 / yr | 0.3 / yr | 0.0 / yr |
+| R80711 | 4.6 / yr, fault 2017-08-15 | 5.9 / yr, fault 2017-08-15 | 3.4 / yr, fault 2017-09-09 | 4.1 / yr, fault 2017-08-18 |
+| R80721 | 0.0 / yr | 1.6 / yr | 0.5 / yr | 0.0 / yr |
+| R80736 | 0.2 / yr | 0.6 / yr | 0.3 / yr | 0.0 / yr |
 | R80790 | 0.0 / yr | 0.5 / yr | 0.3 / yr | 0.3 / yr |
 
 False call-outs a year, and the day of the first call-out on the fault. Neither second opinion beats the bearing's own model: asking two gearbox sensors to agree adds false call-outs, and learning the sibling gap per wind sector did not lower them on the healthy turbines and called the fault later. They stay what the technician looks at, not the alarm.
@@ -1075,7 +1075,8 @@ simulated; it is the same code path the CARE scoring uses.
 .venv/bin/python -m pytest tests/ -q
 ```
 
-518 tests, including `tests/test_scoring_matches_reference.py`, which proves our
+519 tests, including `tests/test_scoring_matches_reference.py`, which proves our
+
 CARE score is identical to the benchmark authors' implementation — the
 criticality counter, the weighted score, every per-event metric and the final
 weighted score.

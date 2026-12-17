@@ -449,3 +449,20 @@ def test_an_older_model_misses_a_drift_the_monthly_one_follows():
     gap_old = np.median([own[d][0] - old[12][CH][d] for d in late])
     gap_own = np.median([own[d][0] - own[d][1] for d in late])
     assert gap_old > 3.0 and abs(gap_own) < 1.0
+
+
+
+def test_a_day_too_thin_to_judge_does_not_end_a_run():
+    """Only a checked normal day (or maintenance) ends a run: a day with too
+    little running data says nothing, so the problem is still there."""
+    days = [{"day": "2016-01-01", "status": "checked", "flag": "hot", "fault_period": False},
+            {"day": "2016-01-02", "status": "thin", "flag": None, "fault_period": False},
+            {"day": "2016-01-03", "status": "checked", "flag": "hot", "fault_period": False},
+            {"day": "2016-01-04", "status": "checked", "flag": None, "fault_period": False},
+            {"day": "2016-01-05", "status": "checked", "flag": "hot", "fault_period": False},
+            {"day": "2016-01-06", "status": "blank", "reason": "maintenance", "flag": None,
+             "fault_period": False},
+            {"day": "2016-01-07", "status": "checked", "flag": "hot", "fault_period": False}]
+    calls = dc.call_outs(days)
+    assert [c["first"][:10] for c in calls] == ["2016-01-01", "2016-01-05", "2016-01-07"]
+    assert calls[0]["days"] == 2

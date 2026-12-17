@@ -18,3 +18,5 @@ data/interim/
 # they can run the detector on a real turbine slice.
 !assets/
 !assets/*.csv
+*.mov
+*.mov

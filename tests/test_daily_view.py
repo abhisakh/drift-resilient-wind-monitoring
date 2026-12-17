@@ -87,7 +87,17 @@ def test_an_alarm_is_the_first_day_of_a_hot_run_and_says_if_it_was_real():
     s["turbines"]["T"]["fault_period"] = [False, False, False, False, True, True]
     df = dv.frame(s, "T", "Gb2t_avg")
     a = dv.alarms(df, 2.0)
-    # 3 Jan is hot (false), 4 Jan breaks the run, 5 Jan is hot (in the fault).
+    # 3 Jan is hot, 4 Jan is too thin to judge (the problem is still there),
+    # 5 Jan is hot: one run, one call-out on 3 Jan (outside the fault).
+    assert list(a["day"].dt.strftime("%Y-%m-%d")) == ["2017-01-03"]
+    assert list(a["days"]) == [2] and list(a["real"]) == [False]
+    # A checked normal day in between does end the run.
+    col = s["turbines"]["T"]
+    col["status"][3] = "checked"
+    col["sensors"]["Gb2t_avg"]["actual"][3] = 60.0
+    col["sensors"]["Gb2t_avg"]["pred"][3] = 60.0
+    df = dv.frame(s, "T", "Gb2t_avg")
+    a = dv.alarms(df, 2.0)
     assert list(a["day"].dt.strftime("%Y-%m-%d")) == ["2017-01-03", "2017-01-05"]
     assert list(a["real"]) == [False, True]
     assert dv.alarm_counts(df, 2.0) == {"alarms": 2, "real": 1, "false": 1}
@@ -103,16 +113,16 @@ def test_a_run_of_hot_days_is_one_alarm():
     assert len(a) == 1 and a["days"].iloc[0] == 3
 
 
-def test_the_committed_demo_month_has_seven_real_alarms_on_r80711():
-    """Seven since September 2017 is judged with last year's September model
-    while R80711's model is frozen (daily_check.LAST_YEAR_WHEN_FROZEN); the
-    frozen summer model alone gave six."""
+def test_the_committed_demo_month_has_five_real_alarms_on_r80711():
+    """Five call-outs: 15, 18 and 30 August, 5 and 8 September. 8 to 15
+    September is one run: the thin days on 10 and 13 September (13 September
+    held the 80 C limit) do not end it."""
     s = dv.load(SERIES)
     if s is None:
         return
     full = dv.frame(s, "R80711", "Gb2t_avg")
     a = dv.alarms(full, s["tolerance_k"])
     win = a[(a["day"] >= "2017-08-15") & (a["day"] <= "2017-09-14")]
-    assert len(win) == 7 and win["real"].all()
+    assert len(win) == 5 and win["real"].all()
     healthy = dv.alarms(dv.frame(s, "R80721", "Gb2t_avg"), s["tolerance_k"])
     assert len(healthy) == 0
