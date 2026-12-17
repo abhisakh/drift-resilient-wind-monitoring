@@ -1076,6 +1076,7 @@ simulated; it is the same code path the CARE scoring uses.
 ```
 
 519 tests, including `tests/test_scoring_matches_reference.py`, which proves our
+
 CARE score is identical to the benchmark authors' implementation — the
 criticality counter, the weighted score, every per-event metric and the final
 weighted score.
