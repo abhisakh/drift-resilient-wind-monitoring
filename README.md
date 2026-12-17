@@ -18,7 +18,7 @@ Built on public data: ENGIE La Haute Borne SCADA (France), EDP's wind farm with 
 | | Result |
 |---|---|
 | **Sees what a fixed limit misses** | On R80711's abnormal gearbox bearing the model flagged **63 days** against the 80 °C limit's **42** (+50 %); 21 of them were below the limit |
-| **Stays quiet on healthy turbines** | 0.14 false call-outs per turbine-year over 8.8 turbine-years of healthy siblings |
+| **Stays quiet on healthy turbines** | 0.07 false call-outs per turbine-year over 8.8 turbine-years of healthy siblings |
 | **Monthly retraining is what makes it work** | A reference frozen in 2014 alarmed on 26.37 % of readings, one refreshed on the last 30 days on 0.57 % (**46.5× fewer**) |
 | **Early, explained warnings** | Real excess heat confirmed **54 / 51 days** before the logged failures on T06 / T07 (EDP); 34 of 41 temperature alarms split out as real excess heat, not load or weather |
 

@@ -20,7 +20,7 @@ A learned normal-behaviour model can see the early heat, but turbines drift by s
 | Question | Result | Data |
 |---|---|---|
 | Does it see what the limit misses? | R80711, 15 August 2017 to 12 January 2018: model 63 days, limit 42 (+50 %); 21 days below the limit, at 72.6 °C on average but 2.9 K hotter than a healthy bearing in the same conditions | ENGIE SCADA |
-| Does it stay quiet on healthy turbines? | 0.14 false call-outs per turbine-year over 8.8 turbine-years on the three healthy siblings | ENGIE SCADA |
+| Does it stay quiet on healthy turbines? | 0.07 false call-outs per turbine-year over 8.8 turbine-years on the three healthy siblings | ENGIE SCADA |
 | Is monthly retraining necessary? | Reference frozen in 2014: 26.37 % of readings alarmed; refreshed on the last 30 days: 0.57 % (46.5× fewer) | ENGIE SCADA |
 | Does the frozen-after-fault rule work? | R80711's hot days from September to January rose from 43 to 57 (+33 %) with last year's same-month model; the three healthy turbines judged the same way had 0 false hot days in 271 | ENGIE SCADA |
 | Are the alarms explained correctly? | 34 of 41 temperature alarms were real excess heat and 5 were load; on ENGIE's 80 °C limit, 26 of 27. Without the weather term the model's error grows by 16-51 % | EDP alarm log and failure logbook, ENGIE |
