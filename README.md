@@ -1,10 +1,73 @@
 # Windmill: catching slow turbine degradation that fixed alarm limits miss
 
+[![CI](https://github.com/abhisakh/drift-resilient-wind-monitoring/actions/workflows/ci.yml/badge.svg)](https://github.com/abhisakh/drift-resilient-wind-monitoring/actions/workflows/ci.yml)
+![Python 3.11 | 3.12](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![Live dashboard](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://drift-resilient-wind-monitoring.streamlit.app)
+
 **A healthy-turbine model, retrained every month, that flags a component running hot for its conditions before it reaches the alarm limit, and tells the crew whether an alarm is load, weather or a part going wrong.**
 
 Built on public data: ENGIE La Haute Borne SCADA (France), EDP's wind farm with its alarm log and failure logbook (Portugal), CARE to Compare, and Copernicus ERA5 weather. Every number in the generated sections below comes from `results/*.json` and is checked by the test suite.
 
 **Live dashboard:** [drift-resilient-wind-monitoring.streamlit.app](https://drift-resilient-wind-monitoring.streamlit.app)
+
+## Results at a glance
+
+<!-- GLANCE:START -->
+
+| | Result |
+|---|---|
+| **Sees what a fixed limit misses** | On R80711's abnormal gearbox bearing the model flagged **63 days** against the 80 °C limit's **42** (+50 %); 21 of them were below the limit |
+| **Stays quiet on healthy turbines** | 0.14 false call-outs per turbine-year over 8.8 turbine-years of healthy siblings |
+| **Monthly retraining is what makes it work** | A reference frozen in 2014 alarmed on 26.37 % of readings, one refreshed on the last 30 days on 0.57 % (**46.5× fewer**) |
+| **Early, explained warnings** | Real excess heat confirmed **54 / 51 days** before the logged failures on T06 / T07 (EDP); 34 of 41 temperature alarms split out as real excess heat, not load or weather |
+
+<!-- GLANCE:END -->
+
+![R80711's gearbox bearing against its healthy prediction, the days flagged by the model and by the 80 °C limit, and the alarm rate of a frozen against a monthly-refreshed reference](docs/figures/readme_hero.png)
+
+*Left: R80711's daily mean gearbox bearing temperature against the model's healthy prediction (±2 K); below, each day the 80 °C limit flagged and each day only the model flagged. Right: share of readings alarmed on healthy ENGIE turbines. Drawn from `results/` by `scripts/figures/make_readme_figures.py`.*
+
+## The project in 60 seconds
+
+- **The problem.** Turbine alarms fire when a signal crosses a fixed setting. A part that degrades slowly runs hot *for its conditions* long before it crosses that setting, and when the alarm does fire it does not say whether load, weather or wear caused it.
+- **What this does differently.** For each temperature sensor it learns what a healthy turbine reads at today's power and outside temperature, retrains that model every month so normal drift is not mistaken for a fault, never trains on flagged days, and splits every alarm into typical temperature + load + weather + excess heat.
+- **How it is checked.** On four ENGIE turbines over five years, on EDP's farm against the operator's own alarm log and failure logbook, and on the CARE to Compare benchmark, with a scorer cross-checked against the benchmark authors' implementation. A test suite of 500+ tests runs in CI, and CI also regenerates this README from `results/*.json` and fails if a number has drifted.
+- **What it does not claim.** It watches heat: pitch, electrical and mechanical faults need their own signals (see *Scope* below). It has not been deployed at an operator.
+
+## How the pieces fit
+
+```mermaid
+flowchart LR
+    subgraph sources["Public data (pinned, checksummed)"]
+        A["ENGIE La Haute Borne SCADA"]
+        B["EDP alarm log and failure logbook"]
+        C["CARE to Compare"]
+        D["ERA5 weather"]
+    end
+    sources --> E["Load and condition<br/>loaders.py, conditioning.py"]
+    E --> F["Healthy-turbine model per sensor,<br/>retrained monthly<br/>multivariate.py, daily_check.py"]
+    F --> G["Guardrails: never learn a flagged day,<br/>wait after maintenance, sibling check"]
+    G --> H["Daily check: hot day if more than 2 K<br/>above healthy, or 80 °C held for an hour"]
+    H --> I["Alarm triage: load, weather<br/>or excess heat<br/>triage.py"]
+    I --> J["results/*.json"]
+    J --> K["Streamlit dashboard<br/>app.py"]
+    J --> L["README and docs/RESULTS.md<br/>09_report.py"]
+```
+
+## Run it in 2 minutes
+
+The dashboard reads the committed `results/`, so it runs without the 19 GB of raw data:
+
+```bash
+git clone https://github.com/abhisakh/drift-resilient-wind-monitoring.git
+cd drift-resilient-wind-monitoring
+make setup       # Python 3.11 venv + dependencies
+make dashboard   # http://localhost:8501
+make test        # the test suite; tests that need the raw data skip themselves
+```
+
+To rebuild every result from the raw data, see [Try it](#try-it) below.
 
 ## The problem
 
@@ -103,7 +166,9 @@ The dashboard ([live version](https://drift-resilient-wind-monitoring.streamlit.
 | [docs/PROGRESS.md](docs/PROGRESS.md) | the research log, step by step, including what did not work |
 | [data/README.md](data/README.md) | datasets, licences, checksums |
 
-## Layout
+## Tech stack and layout
+
+Python 3.11 · pandas · NumPy · scikit-learn · LightGBM (comparison arm) · Streamlit + Plotly (dashboard) · pytest + GitHub Actions (CI) · Make (pipeline order)
 
 ```
 app.py                Streamlit dashboard
@@ -115,7 +180,7 @@ tests/                unit tests, including the repository's own rules
 
 ## Tests
 
-516 tests, including a check that the CARE score matches the benchmark authors' implementation, and a rule that every number in the generated sections of these documents is backed by a results file.
+518 tests, including a check that the CARE score matches the benchmark authors' implementation, and a rule that every number in the generated sections of these documents is backed by a results file.
 
 ## Licence
 

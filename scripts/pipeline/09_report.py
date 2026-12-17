@@ -38,6 +38,11 @@ GOAL_START = "<!-- GOAL:START -->"
 GOAL_END = "<!-- GOAL:END -->"
 CONCLUSION_START = "<!-- CONCLUSION:START -->"
 CONCLUSION_END = "<!-- CONCLUSION:END -->"
+#: The headline numbers at the top of the README, for a reader who has
+#: thirty seconds. Generated for the same reason as the rest: a hand-typed
+#: headline would drift from the artefacts.
+GLANCE_START = "<!-- GLANCE:START -->"
+GLANCE_END = "<!-- GLANCE:END -->"
 
 sys.path.insert(0, str(ROOT / "src"))
 from windmill import scorecard  # noqa: E402
@@ -1816,6 +1821,47 @@ def section_conclusion() -> str:
         "check against an operator's own records, on public data anyone can rerun.\n")
     return "\n".join(out)
 
+def section_glance() -> str:
+    """The README's first screen: four headline numbers, each one also stated
+    (with its context) in the CONCLUSION section further down."""
+    dc_ = load("daily_check.json")
+    lv = load("limit_vs_model.json")
+    em = load("engie_multivariate.json")
+    fa = load("care_farm_a.json")
+    av = load("alarm_value.json")
+    if not (dc_ and lv and em and fa and av):
+        return ""
+    al, sp, rec = lv["days_flagged"], lv["anomaly_span"], lv["record"]
+    st = em["strategies"]
+    frozen, rolling = st["frozen_2014"]["mean_rate_pct"], st["rolling_30d"]["mean_rate_pct"]
+    two = dc_["fleet"]["2"]
+    tab = fa["triage"]["table"]
+    warned = sorted([f for f in av["failures"] if (f["confirmed_real_heat_lead_days"] or 0) >= 30],
+                    key=lambda f: -f["windy_standstill_h"])[:2]
+    out = ["| | Result |", "|---|---|"]
+    out.append(
+        f"| **Sees what a fixed limit misses** | On R80711's abnormal gearbox bearing the model "
+        f"flagged **{al['rule']} days** against the 80 °C limit's **{al['limit']}** "
+        f"(+{al['rule_increase_over_limit_pct']} %); {sp['model_only']} of them were below the limit |")
+    out.append(
+        f"| **Stays quiet on healthy turbines** | {fmt(two['siblings_false_call_outs_per_year'], 2)} "
+        f"false call-outs per turbine-year over {fmt(rec['siblings_checked_years'], 1)} "
+        f"turbine-years of healthy siblings |")
+    out.append(
+        f"| **Monthly retraining is what makes it work** | A reference frozen in 2014 alarmed on "
+        f"{fmt(frozen, 2)} % of readings, one refreshed on the last 30 days on {fmt(rolling, 2)} % "
+        f"(**{fmt(frozen / rolling, 1)}× fewer**) |")
+    if warned:
+        lead = " / ".join(str(f["confirmed_real_heat_lead_days"]) for f in warned)
+        who = " / ".join(f["turbine"] for f in warned)
+        out.append(
+            f"| **Early, explained warnings** | Real excess heat confirmed **{lead} days** before "
+            f"the logged failures on {who} (EDP); {tab['real excess heat']['alarms']} of "
+            f"{tab['all']['alarms']} temperature alarms split out as real excess heat, not load "
+            f"or weather |")
+    return "\n".join(out) + "\n"
+
+
 def section_confirmation() -> str:
     """The historical confirmation: train on last month, predict this month.
 
@@ -2251,6 +2297,7 @@ def main() -> int:
     print(f"wrote {REPORT} ({len(body)} chars of results)")
 
     readme = README.read_text()
+    readme = fill(readme, GLANCE_START, GLANCE_END, section_glance())
     readme = fill(readme, CONCLUSION_START, CONCLUSION_END, section_conclusion())
     README.write_text(count(readme))
     print(f"wrote {README}")

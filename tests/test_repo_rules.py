@@ -57,6 +57,8 @@ def test_readme_numbers_come_from_results():
     body += report.split("<!-- METHOD:START -->", 1)[1].split("<!-- METHOD:END -->", 1)[0]
     body += report.split("<!-- GOAL:START -->", 1)[1].split("<!-- GOAL:END -->", 1)[0]
     body += readme.split("<!-- CONCLUSION:START -->", 1)[1].split("<!-- CONCLUSION:END -->", 1)[0]
+    if "<!-- GLANCE:START -->" in readme:
+        body += readme.split("<!-- GLANCE:START -->", 1)[1].split("<!-- GLANCE:END -->", 1)[0]
 
     artefacts = {}
     for p in (ROOT / "results").glob("*.json"):
