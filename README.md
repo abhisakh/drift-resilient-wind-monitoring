@@ -162,6 +162,7 @@ The dashboard ([live version](https://drift-resilient-wind-monitoring.streamlit.
 
 | | |
 |---|---|
+| [docs/CASE_STUDY.md](docs/CASE_STUDY.md) | one page: problem, approach, evidence, limits |
 | [docs/RESULTS.md](docs/RESULTS.md) | the full technical report: every measurement, the method, the benchmark audit, the negative results |
 | [docs/PROGRESS.md](docs/PROGRESS.md) | the research log, step by step, including what did not work |
 | [data/README.md](data/README.md) | datasets, licences, checksums |
